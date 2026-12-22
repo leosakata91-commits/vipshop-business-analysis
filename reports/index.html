@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唯品会经营分析 · 2024 Q1 — 2026 Q3</title>
+<style>
+:root{--ink:#162839;--sub:#506578;--paper:#fff;--rule:#d8e0e8;--up:#006c5a;--down:#aa3527;--accent:#a81c55}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:26px 32px 40px}header,nav,.row,.legend,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,.row{justify-content:space-between}header{padding-bottom:15px;border-bottom:1px solid #c6d0da}
+header b{font-size:17px}header span{font-weight:700;color:var(--accent);letter-spacing:1px}
+h1{font-size:clamp(24px,2.6vw,33px);margin:0;line-height:1.32;letter-spacing:-.5px}
+nav{margin:23px 0 18px}.hint,small,footer{font-size:13px;color:var(--sub)}.buttons{gap:4px}
+button,select{font:inherit;color:inherit;border:1px solid var(--rule);background:white;border-radius:6px;padding:7px 13px;cursor:pointer}
+button[aria-pressed="true"]{background:#193446;color:#fff;border-color:#193446}button:hover,select:hover{outline:1px solid #6388a5}
+.kpis,.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.panels{grid-template-columns:1.35fr 1fr}
+article,section{border:1px solid var(--rule);background:white;border-radius:12px;min-width:0;padding:18px 21px}
+article b{display:block;font-size:clamp(24px,2.5vw,34px);font-weight:650;line-height:1.4;letter-spacing:-.7px}
+article em{font-style:normal;font-size:13px;margin-left:5px;color:var(--sub)}
+.up{color:var(--up)}.down{color:var(--down)}
+h2{margin:0;font-size:18px}h3{margin:10px 0 4px;font-size:15px}p{margin:8px 0 0}
+.legend{margin:10px 0 6px;gap:16px;font-size:13px}.legend b:before{display:inline-block;content:"";width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:6px}
+#chart svg{display:block;width:100%;height:auto}.bar{display:grid;grid-template-columns:100px 1fr 65px;align-items:center;gap:6px;margin:14px 0;font-size:14px}
+.bar strong{text-align:right}.track{position:relative;height:15px;background:#f2f5f7;border-radius:3px}.track:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid #9badbd}.track i{position:absolute;top:0;height:100%;border-radius:2px}
+#bars{margin-top:22px}.total{border-top:1px solid var(--rule);padding-top:13px;font-weight:700}
+#caption,#focus{font-size:14px;color:#344f60;line-height:1.7}.note{border-left:4px solid var(--accent);background:#fff;padding:15px 20px;margin:0 0 14px;border-radius:4px 9px 9px 4px}
+.scroll{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;padding:9px 10px;border-bottom:1px solid #e2e7ed}td:first-child,th:first-child{text-align:left}th{font-weight:550;color:var(--sub);background:#f4f7fa}tr.active{background:#fff0f6;font-weight:650}
+details{margin:15px 0}summary{cursor:pointer;font-weight:600}a{color:#125677}footer a{display:inline-block;margin-right:14px}
+@media(max-width:900px){main{padding:20px 14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}article,section{padding:14px}.kpis,.panels{gap:9px}}
+@media(max-width:490px){button,select{padding:6px 9px;font-size:14px}article{padding:11px}article em{font-size:12px}article small{display:block;font-size:12px}.row{gap:6px}.bar{grid-template-columns:90px 1fr 58px}header{gap:4px}.legend{font-size:12px}}
+@media print{body{background:white}section,article,.note{break-inside:avoid}main{padding:0}button[aria-pressed=false]{display:none}}
+</style>
+</head>
+<body><main>
+<header><b><span>VIPS</span>　唯品会经营分析</b><small>2024 Q1 — 2026 Q3　 /　基于官方公告的独立研究</small></header>
+<nav><h1 id="title"></h1><div class="buttons" aria-label="2026 年分析期间">
+<button data-p="9M">前三季度</button><button data-p="Q1">一季度</button><button data-p="Q2">二季度</button><button data-p="Q3">三季度</button></div></nav>
+<div id="kpis" class="kpis" aria-live="polite"></div>
+<div class="panels">
+<section><div class="row"><h2>同季度对比</h2><select id="metric" aria-label="季度趋势指标"></select></div>
+<div class="legend"><b style="color:#64788a">2024</b><b style="color:#2163a0">2025</b><b style="color:#a81c55">2026</b><small id="unit"></small></div>
+<div id="chart"></div><p id="caption"></p></section>
+<section><div class="row"><h2>经营利润同比变动拆解</h2><small>单位为亿元</small></div>
+<div id="bars"></div><p class="hint">费用减少记为正贡献，费用增加记为负贡献。各项独立四舍五入。</p></section>
+</div>
+<div class="note"><b id="story"></b><p id="focus"></p></div>
+<section style="margin-bottom:14px"><h2>剔除股权激励费用后，经营利润如何变化？</h2>
+<p id="adjust"></p><p class="hint">按公司调节表，将股权激励费用加回经营利润，得到非 GAAP 经营利润。该指标仅作补充，股权激励仍有经济成本。</p></section>
+<section><div class="row"><h2>2026 年分季明细</h2><small>金额为亿元，订单为万单，活跃客户为万人</small></div>
+<div class="scroll"><table><thead><tr><th>期间</th><th>订单</th><th>同比增减</th><th>活跃客户</th><th>GMV</th><th>净营收</th><th>毛利率</th><th>经营利润</th><th>归母净利润</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="hint">前三季度按单季数据加总。活跃客户可能跨季重复，累计人数留空。2026 年第四季度不在数据范围内。</p>
+</section>
+<footer><details><summary>统计范围与可比性</summary><p>订单仅含线上渠道并扣除退货。GMV 含线上、线下及退货交易。活跃客户仅覆盖自有 App、网站及微信小程序。以上三项范围不同，不能直接相除来估算客单价或人均购买次数。</p><p>财务指标按合并利润表人民币千元栏计算，经营利润采用 Income from operations。经营数据为公开摘要的舍入值，同比为自行复算。图中阴影对应选中期间，不同指标纵轴独立。所有结论均为描述性分析。</p></details>
+<div id="sources">官方原文　</div></footer>
+</main>
+<script>
+const data={"sources":[{"source":"2025Q1","published":"2025-05-20","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-first-quarter-2025-financial-results/"},{"source":"2025Q2","published":"2025-08-14","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-second-quarter-2025-financial-results/"},{"source":"2025Q3","published":"2025-11-20","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-third-quarter-2025-financial-results/"},{"source":"2025Q4","published":"2026-02-26","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-fourth-quarter-and-full-year-2025/"},{"source":"2026Q1","published":"2026-05-21","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-first-quarter-2026-financial-results"},{"source":"2026Q2","published":"2026-08-25","url":"https://ir.vip.com/news-releases/news-release-details/vipshop-reports-unaudited-second-quarter-2026-financial-results"},{"source":"2026Q3","published":"2026-11-24","url":"https://ir.vip.com/static-files/f4384a1b-6b35-496d-8307-3bf5c236daa8"}],"kpi":[{"period":"20249M","source":"2025Q1,2025Q2,2025Q3","orders_k":540200,"customers_k":null,"gmv_m":143140,"product":69845010,"other_revenue":5351980,"revenue":75196990,"cost":57354875,"gross":17842115,"fulfillment":5885880,"marketing":2049361,"technology":1423211,"admin":2787557,"opex":12146009,"other_operating":625918,"operating":6322024,"attributable":5293255,"gross_margin":0.2372716647301973,"operating_margin":0.08407283323441536,"opex_rate":0.1615225423251649},{"period":"2024Q1","source":"2025Q1","orders_k":178500,"customers_k":43100,"gmv_m":52440,"product":25847130,"other_revenue":1798751,"revenue":27645881,"cost":21100380,"gross":6545501,"fulfillment":1985526,"marketing":690884,"technology":481901,"admin":929088,"opex":4087399,"other_operating":301599,"operating":2759701,"attributable":2316709,"gross_margin":0.23676225040540397,"operating_margin":0.09982322502220131,"opex_rate":0.14784839014535295},{"period":"2024Q2","source":"2025Q2","orders_k":197800,"customers_k":44300,"gmv_m":50600,"product":25077607,"other_revenue":1797561,"revenue":26875168,"cost":20533956,"gross":6341212,"fulfillment":2164681,"marketing":740662,"technology":487156,"admin":900671,"opex":4293170,"other_operating":184380,"operating":2232422,"attributable":1931207,"gross_margin":0.2359505994529969,"operating_margin":0.0830663458550287,"opex_rate":0.15974486187397974},{"period":"2024Q3","source":"2025Q3","orders_k":163900,"customers_k":39600,"gmv_m":40100,"product":18920273,"other_revenue":1755668,"revenue":20675941,"cost":15720539,"gross":4955402,"fulfillment":1735673,"marketing":617815,"technology":454154,"admin":957798,"opex":3765440,"other_operating":139939,"operating":1329901,"attributable":1045339,"gross_margin":0.23966996230062756,"operating_margin":0.06432118373717549,"opex_rate":0.1821169832125174},{"period":"2024Q4","source":"2025Q4","orders_k":217500,"customers_k":45700,"gmv_m":66200,"product":30889540,"other_revenue":2334302,"revenue":33223842,"cost":25596304,"gross":7627538,"fulfillment":2460984,"marketing":930293,"technology":469223,"admin":1205101,"opex":5065601,"other_operating":289291,"operating":2851228,"attributable":2446679,"gross_margin":0.22958025143509891,"operating_margin":0.08581873222248047,"opex_rate":0.1524688505320968},{"period":"20259M","source":"2025Q1,2025Q2,2025Q3","orders_k":526600,"customers_k":null,"gmv_m":146880,"product":67453654,"other_revenue":5992114,"revenue":73445768,"cost":56399650,"gross":17046118,"fulfillment":5854138,"marketing":2115282,"technology":1329662,"admin":3231767,"opex":12530849,"other_operating":721833,"operating":5237102,"attributable":4653271,"gross_margin":0.23209122137575033,"operating_margin":0.07130570137138467,"opex_rate":0.1706136288206558},{"period":"2025Q1","source":"2025Q1","orders_k":167200,"customers_k":41300,"gmv_m":52380,"product":24293121,"other_revenue":1975422,"revenue":26268543,"cost":20186333,"gross":6082210,"fulfillment":1889954,"marketing":732148,"technology":449071,"admin":950795,"opex":4021968,"other_operating":216556,"operating":2276798,"attributable":1942845,"gross_margin":0.23153967846636944,"operating_margin":0.08667393543676936,"opex_rate":0.15310967189919897},{"period":"2025Q2","source":"2025Q2","orders_k":193000,"customers_k":43500,"gmv_m":51400,"product":23797383,"other_revenue":2008977,"revenue":25806360,"cost":19751363,"gross":6054997,"fulfillment":2109239,"marketing":715900,"technology":442039,"admin":1296338,"opex":4563516,"other_operating":206423,"operating":1697904,"attributable":1489749,"gross_margin":0.23463196669348177,"operating_margin":0.06579401356874817,"opex_rate":0.17683687277089832},{"period":"2025Q3","source":"2025Q3","orders_k":166400,"customers_k":40100,"gmv_m":43100,"product":19363150,"other_revenue":2007715,"revenue":21370865,"cost":16461954,"gross":4908911,"fulfillment":1854945,"marketing":667234,"technology":438552,"admin":984634,"opex":3945365,"other_operating":298854,"operating":1262400,"attributable":1220677,"gross_margin":0.22970109071392292,"operating_margin":0.059071076439816544,"opex_rate":0.1846141932018194},{"period":"2025Q4","source":"2025Q4","orders_k":206000,"customers_k":45300,"gmv_m":66600,"product":29945173,"other_revenue":2528606,"revenue":32473779,"cost":25029580,"gross":7444199,"fulfillment":2437532,"marketing":873714,"technology":425462,"admin":1142656,"opex":4879364,"other_operating":334011,"operating":2898846,"attributable":2589219,"gross_margin":0.22923722551662373,"operating_margin":0.08926728238188725,"opex_rate":0.1502555030629481},{"period":"20269M","source":"2026Q1,2026Q2,2026Q3","orders_k":506800,"customers_k":null,"gmv_m":149700,"product":65476658,"other_revenue":6246299,"revenue":71722957,"cost":54794424,"gross":16928533,"fulfillment":5987502,"marketing":2215187,"technology":1433545,"admin":2827283,"opex":12463517,"other_operating":862263,"operating":5327279,"attributable":7566290,"gross_margin":0.23602670202233852,"operating_margin":0.07427578592444257,"opex_rate":0.17377305009886862},{"period":"2026Q1","source":"2026Q1","orders_k":172600,"customers_k":41700,"gmv_m":56900,"product":24331594,"other_revenue":2242915,"revenue":26574509,"cost":20079359,"gross":6495150,"fulfillment":2046921,"marketing":719311,"technology":448211,"admin":950456,"opex":4164899,"other_operating":167518,"operating":2497769,"attributable":2206308,"gross_margin":0.24441279423074194,"operating_margin":0.09399116273418259,"opex_rate":0.1567253415669881},{"period":"2026Q2","source":"2026Q2","orders_k":182400,"customers_k":42300,"gmv_m":50600,"product":22660148,"other_revenue":2047001,"revenue":24707149,"cost":18952457,"gross":5754692,"fulfillment":2138027,"marketing":760337,"technology":486175,"admin":1069893,"opex":4454432,"other_operating":219397,"operating":1519657,"attributable":4306193,"gross_margin":0.23291606813882088,"operating_margin":0.06150677279681278,"opex_rate":0.18028919483992265},{"period":"2026Q3","source":"2026Q3","orders_k":151800,"customers_k":38300,"gmv_m":42200,"product":18484916,"other_revenue":1956383,"revenue":20441299,"cost":15762608,"gross":4678691,"fulfillment":1802554,"marketing":735539,"technology":499159,"admin":806934,"opex":3844186,"other_operating":475348,"operating":1309853,"attributable":1053789,"gross_margin":0.2288842308896318,"operating_margin":0.06407875546461113,"opex_rate":0.1880597705654616}],"yoy":[{"period":"20259M","prior":"20249M","orders_delta_k":-13600,"orders_yoy":-0.025175860792299165,"customers_yoy":null,"gmv_yoy":0.026128266033254244,"revenue_yoy":-0.023288458753468744,"gross_yoy":-0.044613376833407936,"operating_yoy":-0.17160991479943766,"attributable_yoy":-0.1209055675572025,"gross_margin_pp":-0.5180443354446979,"operating_margin_pp":-1.276713186303069,"product_delta":-2391356,"other_revenue_delta":640134,"revenue_delta":-1751222,"gross_delta":-795997,"fulfillment_effect":31742,"marketing_effect":-65921,"technology_effect":93549,"admin_effect":-444210,"other_operating_delta":95915,"operating_delta":-1084922},{"period":"2025Q1","prior":"2024Q1","orders_delta_k":-11300,"orders_yoy":-0.06330532212885154,"customers_yoy":-0.04176334106728541,"gmv_yoy":-0.0011441647597254523,"revenue_yoy":-0.04982073097977957,"gross_yoy":-0.07078006710257934,"operating_yoy":-0.17498381165205945,"attributable_yoy":-0.16137719497787595,"gross_margin_pp":-0.5222571939034526,"operating_margin_pp":-1.3149289585431947,"product_delta":-1554009,"other_revenue_delta":176671,"revenue_delta":-1377338,"gross_delta":-463291,"fulfillment_effect":95572,"marketing_effect":-41264,"technology_effect":32830,"admin_effect":-21707,"other_operating_delta":-85043,"operating_delta":-482903},{"period":"2025Q2","prior":"2024Q2","orders_delta_k":-4800,"orders_yoy":-0.02426693629929222,"customers_yoy":-0.018058690744920947,"gmv_yoy":0.015810276679841806,"revenue_yoy":-0.03976935139531035,"gross_yoy":-0.04513569330279443,"operating_yoy":-0.23943412132652342,"attributable_yoy":-0.2285917563471963,"gross_margin_pp":-0.13186327595151315,"operating_margin_pp":-1.727233228628053,"product_delta":-1280224,"other_revenue_delta":211416,"revenue_delta":-1068808,"gross_delta":-286215,"fulfillment_effect":55442,"marketing_effect":24762,"technology_effect":45117,"admin_effect":-395667,"other_operating_delta":22043,"operating_delta":-534518},{"period":"2025Q3","prior":"2024Q3","orders_delta_k":2500,"orders_yoy":0.015253203172666208,"customers_yoy":0.012626262626262541,"gmv_yoy":0.07481296758104738,"revenue_yoy":0.03361027195811794,"gross_yoy":-0.009381882640399297,"operating_yoy":-0.05075640968763839,"attributable_yoy":0.1677331468547525,"gross_margin_pp":-0.9968871586704647,"operating_margin_pp":-0.5250107297358947,"product_delta":442877,"other_revenue_delta":252047,"revenue_delta":694924,"gross_delta":-46491,"fulfillment_effect":-119272,"marketing_effect":-49419,"technology_effect":15602,"admin_effect":-26836,"other_operating_delta":158915,"operating_delta":-67501},{"period":"2025Q4","prior":"2024Q4","orders_delta_k":-11500,"orders_yoy":-0.05287356321839076,"customers_yoy":-0.008752735229759279,"gmv_yoy":0.0060422960725075026,"revenue_yoy":-0.02257604644279254,"gross_yoy":-0.02403645842210156,"operating_yoy":0.01670087414966459,"attributable_yoy":0.05825856191188139,"gross_margin_pp":-0.03430259184751816,"operating_margin_pp":0.3448550159406774,"product_delta":-944367,"other_revenue_delta":194304,"revenue_delta":-750063,"gross_delta":-183339,"fulfillment_effect":23452,"marketing_effect":56579,"technology_effect":43761,"admin_effect":62445,"other_operating_delta":44720,"operating_delta":47618},{"period":"20269M","prior":"20259M","orders_delta_k":-19800,"orders_yoy":-0.03759969616407144,"customers_yoy":null,"gmv_yoy":0.01919934640522869,"revenue_yoy":-0.023456913133510948,"gross_yoy":-0.00689805150944045,"operating_yoy":0.01721887410250944,"attributable_yoy":0.6260153341595622,"gross_margin_pp":0.3935480646588191,"operating_margin_pp":0.2970084553057903,"product_delta":-1976996,"other_revenue_delta":254185,"revenue_delta":-1722811,"gross_delta":-117585,"fulfillment_effect":-133364,"marketing_effect":-99905,"technology_effect":-103883,"admin_effect":404484,"other_operating_delta":140430,"operating_delta":90177},{"period":"2026Q1","prior":"2025Q1","orders_delta_k":5400,"orders_yoy":0.03229665071770338,"customers_yoy":0.009685230024213176,"gmv_yoy":0.08629247804505535,"revenue_yoy":0.011647619740462911,"gross_yoy":0.06789308491485824,"operating_yoy":0.09705340570397558,"attributable_yoy":0.1356068034248743,"gross_margin_pp":1.28731157643725,"operating_margin_pp":0.7317227297413229,"product_delta":38473,"other_revenue_delta":267493,"revenue_delta":305966,"gross_delta":412940,"fulfillment_effect":-156967,"marketing_effect":12837,"technology_effect":860,"admin_effect":339,"other_operating_delta":-49038,"operating_delta":220971},{"period":"2026Q2","prior":"2025Q2","orders_delta_k":-10600,"orders_yoy":-0.05492227979274611,"customers_yoy":-0.02758620689655178,"gmv_yoy":-0.015564202334630295,"revenue_yoy":-0.042594577460750016,"gross_yoy":-0.04959622605923675,"operating_yoy":-0.10498061138910086,"attributable_yoy":1.8905493475746584,"gross_margin_pp":-0.1715898554660894,"operating_margin_pp":-0.42872407719353955,"product_delta":-1137235,"other_revenue_delta":38024,"revenue_delta":-1099211,"gross_delta":-300305,"fulfillment_effect":-28788,"marketing_effect":-44437,"technology_effect":-44136,"admin_effect":226445,"other_operating_delta":12974,"operating_delta":-178247},{"period":"2026Q3","prior":"2025Q3","orders_delta_k":-14600,"orders_yoy":-0.08774038461538458,"customers_yoy":-0.04488778054862841,"gmv_yoy":-0.02088167053364265,"revenue_yoy":-0.043496882320860686,"gross_yoy":-0.04689838540564295,"operating_yoy":0.037589512040557604,"attributable_yoy":-0.1367175755748654,"gross_margin_pp":-0.08168598242911107,"operating_margin_pp":0.5007679024794585,"product_delta":-878234,"other_revenue_delta":-51332,"revenue_delta":-929566,"gross_delta":-230220,"fulfillment_effect":52391,"marketing_effect":-68305,"technology_effect":-60607,"admin_effect":177700,"other_operating_delta":176494,"operating_delta":47453}],"attribution":[{"period":"2025Q1","orders_delta_k":-11300,"net_k":-13600,"losses_k":-16100,"net_share":0.8308823529411765,"decline_share":0.7018633540372671},{"period":"2025Q2","orders_delta_k":-4800,"net_k":-13600,"losses_k":-16100,"net_share":0.35294117647058826,"decline_share":0.2981366459627329},{"period":"2025Q3","orders_delta_k":2500,"net_k":-13600,"losses_k":-16100,"net_share":-0.18382352941176472,"decline_share":-0.0},{"period":"2026Q1","orders_delta_k":5400,"net_k":-19800,"losses_k":-25200,"net_share":-0.2727272727272727,"decline_share":-0.0},{"period":"2026Q2","orders_delta_k":-10600,"net_k":-19800,"losses_k":-25200,"net_share":0.5353535353535354,"decline_share":0.42063492063492064},{"period":"2026Q3","orders_delta_k":-14600,"net_k":-19800,"losses_k":-25200,"net_share":0.7373737373737373,"decline_share":0.5793650793650794}],"reconciliation":[{"period":"20259M","operating":5237102,"sbc":1394806,"adjusted":6631908,"adjusted_yoy":null},{"period":"2025Q1","operating":2276798,"sbc":350603,"adjusted":2627401,"adjusted_yoy":null},{"period":"2025Q2","operating":1697904,"sbc":697851,"adjusted":2395755,"adjusted_yoy":null},{"period":"2025Q3","operating":1262400,"sbc":346352,"adjusted":1608752,"adjusted_yoy":null},{"period":"20269M","operating":5327279,"sbc":943564,"adjusted":6270843,"adjusted_yoy":-0.05444360808382742},{"period":"2026Q1","operating":2497769,"sbc":220645,"adjusted":2718414,"adjusted_yoy":0.034639935053689896},{"period":"2026Q2","operating":1519657,"sbc":486514,"adjusted":2006171,"adjusted_yoy":-0.16261429069333044},{"period":"2026Q3","operating":1309853,"sbc":236405,"adjusted":1546258,"adjusted_yoy":-0.03884626095258936}]};
+const el=id=>document.getElementById(id);
+const periods=Object.fromEntries(data.kpi.map(x=>[x.period,x]));
+const yoy=Object.fromEntries(data.yoy.map(x=>[x.period,x]));
+const fields={orders_k:['订单量',10,'万单','orders_yoy'],customers_k:['活跃客户',10,'万人','customers_yoy'],gmv_m:['GMV',100,'亿元','gmv_yoy'],revenue:['净营收',1e5,'亿元','revenue_yoy'],gross:['毛利润',1e5,'亿元','gross_yoy'],operating:['经营利润',1e5,'亿元','operating_yoy'],attributable:['归母净利润',1e5,'亿元','attributable_yoy']};
+const num=(n,d=2)=>n.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sign=n=>n>0?'+':'';
+const percent=n=>sign(n)+num(n*100)+'%';
+const tone=n=>n>=0?'up':'down';
+const stories={
+ '9M':['三季度占前三季度订单净减量的 73.74%','一季度多 540 万单，二、三季度分别少 1,060 万和 1,460 万单。只看下降的两个季度，三季度占减少量的 57.94%。'],
+ Q1:['GMV 与净营收增幅相差约 7.46 个百分点','当季 GMV 同比增长 8.63%，净营收增长 1.16%。两者覆盖范围和收入确认方式不同，需要分渠道交易、退货及收入确认数据才能解释差距。'],
+ Q2:['一次性投资收益拉高了归母净利润','公司披露商业 REIT 上市带来一次性投资收益 57.9 亿元。经营利润同比下降 10.50%，归母净利润的增幅不能直接用于评价主营经营表现。'],
+ Q3:['订单降幅扩大，经营利润仍同比增加约 0.47 亿元','毛利润减少约 2.30 亿元，经营费用净节约约 1.01 亿元，其他经营收益增加约 1.76 亿元。三项合计抵消了毛利下降。']
+};
+let selected='9M';
+for(const [key,meta] of Object.entries(fields)) el('metric').add(new Option(meta[0],key));
+function chart(){
+ const key=el('metric').value,[label,scale,unit,rate]=fields[key];
+ el('unit').textContent='单位为'+unit;
+ const colors=['#8496a6','#3473a8','#b2205a'];
+ const values=data.kpi.filter(x=>x.period.includes('Q')).map(x=>x[key]/scale);
+ const step={orders_k:6000,customers_k:1200,gmv_m:180,revenue:90,gross:20,operating:8,attributable:12}[key];
+ let svg='<svg viewBox="0 0 620 260" role="img" aria-label="'+label+'季度对比">';
+ const center=q=>118+(q-1)*139;
+ for(let q=1;q<=4;q++)if(selected==='Q'+q||(selected==='9M'&&q<4))
+    svg+='<rect fill="#f7f3f6" x="'+(center(q)-65)+'" y="12" width="130" height="216" rx="5"/>';
+ for(let i=0;i<=4;i++){
+    const y=222-i*48;
+    svg+='<path stroke="#d7e0e6" d="M58 '+y+'H606"/><text fill="#557080" x="50" y="'+(y+5)+'" font-size="14" text-anchor="end">'+num(i*step,0)+'</text>';
+ }
+ for(let q=1;q<=4;q++){
+    svg+='<text x="'+center(q)+'" y="249" text-anchor="middle" font-size="15" fill="#344f60">Q'+q+'</text>';
+    for(let j=0;j<3;j++){
+      const id=(2024+j)+'Q'+q,x=center(q)+(j-1)*35,r=periods[id];
+      if(!r){svg+='<text x="'+x+'" y="212" text-anchor="middle" fill="#718898">—</text>';continue}
+      const v=r[key]/scale,h=v/step*48;
+      svg+='<rect x="'+(x-14)+'" y="'+(222-h)+'" width="28" height="'+h+'" rx="3" fill="'+colors[j]+'"><title>'+id+' · '+num(v)+unit+'</title></rect>';
+      if(j===2)svg+='<text x="'+(x+6)+'" y="'+(215-h)+'" font-weight="bold" text-anchor="middle" font-size="14" fill="#91204b">'+num(v,v>=1000?0:1)+'</text>';
+    }
+ }
+ el('chart').innerHTML=svg+'</svg>';
+ el('caption').innerHTML='2026 年'+label+'同比　'+['Q1','Q2','Q3'].map(q=>'<span style="white-space:nowrap">'+q+' '+percent(yoy['2026'+q][rate])+'</span>').join('　');
+}
+function render(){
+ const id='2026'+selected,r=periods[id],y=yoy[id];
+ document.querySelectorAll('button').forEach(b=>{
+   b.setAttribute('aria-pressed',b.dataset.p===selected);
+   if(b.dataset.p===selected)el('title').textContent='2026 年'+b.textContent+'经营概览';
+ });
+ el('kpis').innerHTML=['orders_k','revenue','operating','attributable'].map(k=>{
+    const [label,scale,unit,rate]=fields[k];
+    return '<article>'+label+'<b>'+num(r[k]/scale,k==='orders_k'?0:2)+'<em>'+unit+'</em></b><small>同比 <strong class="'+tone(y[rate])+'">'+percent(y[rate])+'</strong></small></article>';
+ }).join('');
+ const parts=[['毛利变化',y.gross_delta],['履约费用',y.fulfillment_effect],['营销费用',y.marketing_effect],['技术与内容',y.technology_effect],['一般及行政',y.admin_effect],['其他经营收益',y.other_operating_delta],['经营利润变化',y.operating_delta]];
+ const max=Math.max(...parts.map(x=>Math.abs(x[1])));
+ el('bars').innerHTML=parts.map(([label,v],i)=>{
+    const w=48*Math.abs(v)/max;
+    return '<div class="bar '+(i===6?'total':'')+'"><span>'+label+'</span><div class="track"><i style="left:'+(v<0?50-w:50)+'%;width:'+w+'%;background:'+(v>=0?'#00836d':'#cf6146')+'"></i></div><strong class="'+tone(v)+'">'+sign(v)+num(v/1e5)+'</strong></div>';
+ }).join('');
+ el('story').textContent=stories[selected][0];el('focus').textContent=stories[selected][1];
+ const adj=data.reconciliation.find(v=>v.period===id),prior=data.reconciliation.find(v=>v.period===y.prior);
+ el('adjust').textContent='本期经营利润同比 '+percent(y.operating_yoy)+'。股权激励费用由上年同期的 '+num(prior.sbc/1e5)+' 亿元变为 '+num(adj.sbc/1e5)+' 亿元。调整后经营利润为 '+num(adj.adjusted/1e5)+' 亿元，同比 '+percent(adj.adjusted_yoy)+'。';
+ el('rows').innerHTML=['Q1','Q2','Q3','9M'].map(q=>{
+   const a=periods['2026'+q],d=yoy[a.period].orders_delta_k/10;
+   const cells=[q==='9M'?'前三季度':q,num(a.orders_k/10,0),sign(d)+num(d,0),a.customers_k===null?'—':num(a.customers_k/10,0),num(a.gmv_m/100,1),num(a.revenue/1e5),num(a.gross_margin*100)+'%',num(a.operating/1e5),num(a.attributable/1e5)];
+   return '<tr class="'+(selected===q?'active':'')+'">'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ chart();
+}
+for(const source of data.sources){
+ const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.source;el('sources').append(a);
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.p;render()});
+el('metric').onchange=chart;
+render();
+</script></body></html>
